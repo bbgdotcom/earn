@@ -1,0 +1,2013 @@
+// pn6 user form react
+npx create-react-app reactapplication
+npm start
+
+// app.js
+import logo from './logo.svg'
+import './App.css'
+import { useState } from 'react'
+
+function App() {
+  const [firstName, setFirstName] = useState('') // useState to store First Name
+  const [lastName, setLastName] = useState('') // useState to store Last Name
+  const [mobile, setMobile] = useState('') // useState to store Mobile Number
+  const [age, setAge] = useState('') // useState to store Age
+  const [email, setEmail] = useState('') // useState to store Email address of the user
+  const [password, setPassword] = useState('') // useState to store Password
+
+  // Function which will validate the input data whenever submit button is clicked.
+
+  function validateForm() {
+    // Check if the First Name is an Empty string or not.
+
+    if (firstName.length == 0) {
+      alert('Invalid Form, First Name can not be empty')
+      return
+    }
+
+    // Check if the Email is an Empty string or not.
+
+    if (email.length == 0) {
+      alert('Invalid Form, Email Address can not be empty')
+      return
+    }
+
+    // check if the password follows constraints or not.
+
+    // if password length is less than 8 characters, alert invalid form.
+
+    if (password.length < 8) {
+      alert(
+        'Invalid Form, Password must contain greater than or equal to 8 characters.',
+      )
+      return
+    }
+
+    // variable to count upper case characters in the password.
+    let countUpperCase = 0
+    // variable to count lowercase characters in the password.
+    let countLowerCase = 0
+    // variable to count digit characters in the password.
+    let countDigit = 0
+    // variable to count special characters in the password.
+    let countSpecialCharacters = 0
+
+    for (let i = 0; i < password.length; i++) {
+      const specialChars = [
+        '!',
+        '@',
+        '#',
+        '$',
+        '%',
+        '^',
+        '&',
+        '*',
+        '(',
+        ')',
+        '_',
+        '-',
+        '+',
+        '=',
+        '[',
+        '{',
+        ']',
+        '}',
+        ':',
+        ';',
+        '<',
+        '>',
+      ]
+
+      if (specialChars.includes(password[i])) {
+        // this means that the character is special, so increment countSpecialCharacters
+        countSpecialCharacters++
+      } else if (!isNaN(password[i] * 1)) {
+        // this means that the character is a digit, so increment countDigit
+        countDigit++
+      } else {
+        if (password[i] == password[i].toUpperCase()) {
+          // this means that the character is an upper case character, so increment countUpperCase
+          countUpperCase++
+        }
+        if (password[i] == password[i].toLowerCase()) {
+          // this means that the character is lowercase, so increment countUpperCase
+          countLowerCase++
+        }
+      }
+    }
+
+    if (countLowerCase == 0) {
+      // invalid form, 0 lowercase characters
+      alert('Invalid Form, 0 lower case characters in password')
+      return
+    }
+
+    if (countUpperCase == 0) {
+      // invalid form, 0 upper case characters
+      alert('Invalid Form, 0 upper case characters in password')
+      return
+    }
+
+    if (countDigit == 0) {
+      // invalid form, 0 digit characters
+      alert('Invalid Form, 0 digit characters in password')
+      return
+    }
+
+    if (countSpecialCharacters == 0) {
+      // invalid form, 0 special characters characters
+      alert('Invalid Form, 0 special characters in password')
+      return
+    }
+
+    // if all the conditions are valid, this means that the form is valid
+
+    alert('Form is valid')
+  }
+
+  return (
+    <div className="main">
+      <form>
+        {/* Input Field to insert First Name */}
+        <input
+          placeholder="First Name"
+          onChange={(e) => setFirstName(e.target.value)}
+        />
+        {/* Input Field to insert Last Name */}
+        <input
+          placeholder="Last Name"
+          onChange={(e) => setLastName(e.target.value)}
+        />
+        {/* Input Field to insert Mobile Number */}
+        <input
+          placeholder="Mobile Number"
+          onChange={(e) => setMobile(e.target.value)}
+        />
+        {/* Input Field to insert Age */}
+        <input placeholder="Age" onChange={(e) => setAge(e.target.value)} />
+        {/* Input Field to insert Email Address of the user */}
+        <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
+        {/* Input Field to insert Password */}
+        <input
+          placeholder="Password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button
+          type="submit"
+          onClick={() => {
+            validateForm()
+          }}
+        >
+          Submit
+        </button>
+      </form>
+    </div>
+  )
+}
+
+export default App
+
+// app.css
+.main {
+  padding: 5%;
+  text-align: center;
+}
+
+input {
+  padding: 1%;
+  width: 50%;
+  margin: 1% 2%;
+}
+
+button {
+  font-weight: bold;
+  background: red;
+  border: none;
+  color: white;
+  padding: 1%;
+}
+
+// yup lib
+import logo from './logo.svg'
+import './App.css'
+import { useState } from 'react'
+import * as yup from 'yup' // importing functions from yup library
+
+function App() {
+  const [firstName, setFirstName] = useState('') // useState to store First Name
+  const [lastName, setLastName] = useState('') // useState to store Last Name
+  const [mobile, setMobile] = useState('') // useState to store Mobile Number
+  const [age, setAge] = useState('') // useState to store Age
+  const [email, setEmail] = useState('') // useState to store Email address of the user
+  const [password, setPassword] = useState('') // useState to store Password
+
+  // defining yup schema to validate our form
+
+  const userSchema = yup.object().shape({
+    // name can not be an empty string so we will use the required function
+    firstName: yup.string().required(),
+    lastName: yup.string(),
+    // email can not be an empty string so we will use the required function
+    email: yup.string().email().required(),
+    // password can not be an empty string so we will use the required function. Also, we have used the `min` function to set the minimum length of the password. Yup passwords by default handle the conditions of at least one upper case, at least one lower case, and at least one special character in the password
+    password: yup.string().min(8).required(),
+    age: yup.string(),
+    mobile: yup.string(),
+  })
+
+  // Function which will validate the input data whenever submit button is clicked.
+
+  async function validateForm() {
+    // creating a form data object
+
+    let dataObject = {
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      password: password,
+      age: age,
+      mobile: mobile,
+    }
+
+    // validating this dataObject concerning Yup userSchema
+
+    const isValid = await userSchema.isValid(dataObject)
+
+    if (isValid) {
+      alert('Form is Valid')
+    } else {
+      alert('Form is Invalid')
+    }
+  }
+
+  return (
+    <div className="main">
+      <form>
+        {/* Input Field to insert First Name */}
+        <input
+          placeholder="First Name"
+          onChange={(e) => setFirstName(e.target.value)}
+        />
+        {/* Input Field to insert Last Name */}
+        <input
+          placeholder="Last Name"
+          onChange={(e) => setLastName(e.target.value)}
+        />
+        {/* Input Field to insert Mobile Number */}
+        <input
+          placeholder="Mobile Number"
+          onChange={(e) => setMobile(e.target.value)}
+        />
+        {/* Input Field to insert Age */}
+        <input placeholder="Age" onChange={(e) => setAge(e.target.value)} />
+        {/* Input Field to insert Email Address of the user */}
+        <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
+        {/* Input Field to insert Password */}
+        <input
+          placeholder="Password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button
+          type="submit"
+          onClick={() => {
+            validateForm()
+          }}
+        >
+          Submit
+        </button>
+      </form>
+    </div>
+  )
+}
+
+export default App
+
+// pn7 angular todo list components
+ng new todo-app
+cd todo-app
+ng generate component todo
+ng generate service todo
+
+// src/app/todo.service.ts
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TodoService {
+  private apiUrl = 'https://jsonplaceholder.typicode.com/todos';
+  constructor(private http: HttpClient) { }
+  getTodos(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl);
+  }
+}
+
+// src/app/todo.service.ts
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TodoService {
+  private apiUrl = 'https://jsonplaceholder.typicode.com/todos';
+  constructor(private http: HttpClient) { }
+  getTodos(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl);
+  }
+}
+
+// src/app/todo/todo.component.ts
+import { Component, OnInit } from '@angular/core';
+import { TodoService } from '../todo.service';
+
+@Component({
+  selector: 'app-todo',
+  templateUrl: './todo.component.html',
+  styleUrls: ['./todo.component.css']
+})
+export class TodoComponent implements OnInit {
+  todos: any[];
+
+  constructor(private todoService: TodoService) { }
+
+  ngOnInit() {
+    this.todoService.getTodos().subscribe((todos) => {
+      this.todos = todos;
+    });
+  }
+}
+
+ng generate module todo
+
+// src/app/app.module.ts
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { HttpClientModule } from '@angular/common/http';
+import { TodoModule } from './todo/todo.module';
+import { AppComponent } from './app.component';
+
+@NgModule({
+  declarations: [
+    AppComponent
+  ],
+  imports: [
+    BrowserModule,
+    HttpClientModule,
+    TodoModule
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }
+
+// src/app/todo/todo.module.ts
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, Routes } from '@angular/router';
+import { TodoComponent } from './todo.component';
+import { TodoFormComponent } from './todo-form.component';
+
+const routes: Routes = [
+  { path: '', component: TodoComponent },
+  { path: 'add', component: TodoFormComponent }
+];
+
+@NgModule({
+  declarations: [TodoComponent, TodoFormComponent],
+  imports: [
+    CommonModule,
+    RouterModule.forChild(routes)
+  ]
+})
+export class TodoModule { }
+
+ng generate component todo-form
+
+// Add the following code to the todo.service.ts file:
+addTodo(todo: any) {
+  return this.http.post<any>('https://jsonplaceholder.typicode.com/todos', todo);
+}
+
+// src/app/todo-form/todo-form.component.ts
+import { Component } from '@angular/core';
+import { TodoService } from '../todo.service';
+
+@Component({
+  selector: 'app-todo-form',
+  templateUrl: './todo-form.component.html',
+  styleUrls: ['./todo-form.component.css']
+})
+export class TodoFormComponent {
+  title: string;
+
+  constructor(private todoService: TodoService) { }
+
+  addTodo() {
+    const todo = { title: this.title, completed: false };
+    this.todoService.addTodo(todo).subscribe(() => {
+      console.log('Todo added successfully!');
+    });
+  }
+}
+
+// Open up the src/app/todo-form/todo-form.component.html file and add the following code:
+<div>
+  <h2>Add Todo</h2>
+  <form>
+    <div>
+      <label for="title">Title:</label>
+      <input type="text" name="title" [(ngModel)]="title">
+    </div>
+    <button type="button" (click)="addTodo()">Add</button>
+  </form>
+</div>
+
+// Open up the src/app/app.component.html file and add the following code:
+<nav>
+  <a routerLink="/" routerLinkActive="active">Todo List</a>
+  <a routerLink="/add" routerLinkActive="active">Add Todo</a>
+</nav>
+<router-outlet></router-outlet>
+
+ng serve
+
+// pn8 reactive/template-driven user form angular
+ng new angular-forms-validation --routing=false --style=scss
+cd angular-forms-validation
+code .
+npm install bootstrap --save
+
+// Add the following import definition in styles.scss file.
+@import "~bootstrap/dist/css/bootstrap.css";
+
+ng g s services\customvalidation
+
+// Open customvalidation.service.ts and put the following code inside it.
+import { Injectable } from '@angular/core';
+import { ValidatorFn, AbstractControl } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CustomvalidationService {
+
+  patternValidator(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } => {
+      if (!control.value) {
+        return null;
+      }
+      const regex = new RegExp('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9]).{8,}$');
+      const valid = regex.test(control.value);
+      return valid ? null : { invalidPassword: true };
+    };
+  }
+
+  MatchPassword(password: string, confirmPassword: string) {
+    return (formGroup: FormGroup) => {
+      const passwordControl = formGroup.controls[password];
+      const confirmPasswordControl = formGroup.controls[confirmPassword];
+
+      if (!passwordControl || !confirmPasswordControl) {
+        return null;
+      }
+
+      if (confirmPasswordControl.errors && !confirmPasswordControl.errors.passwordMismatch) {
+        return null;
+      }
+
+      if (passwordControl.value !== confirmPasswordControl.value) {
+        confirmPasswordControl.setErrors({ passwordMismatch: true });
+      } else {
+        confirmPasswordControl.setErrors(null);
+      }
+    }
+  }
+
+  userNameValidator(userControl: AbstractControl) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        if (this.validateUserName(userControl.value)) {
+          resolve({ userNameNotAvailable: true });
+        } else {
+          resolve(null);
+        }
+      }, 1000);
+    });
+  }
+
+  validateUserName(userName: string) {
+    const UserList = ['ankit', 'admin', 'user', 'superuser'];
+    return (UserList.indexOf(userName) > -1);
+  }
+}
+
+// Create a new folder called models inside the src/app folder. Add a new file called user.ts inside the models folder. Put the following code in the user.ts file.
+export class User {
+    public name: string;
+    public email: string;
+    public username: string;
+    public password: string;
+    public confirmPassword: string;
+}
+
+ng g d directives\passwordPattern
+
+// Open passwordPattern.directive.ts and put the following code inside it.
+import { Directive } from '@angular/core';
+import { NG_VALIDATORS, Validator, AbstractControl } from '@angular/forms';
+import { CustomvalidationService } from '../services/customvalidation.service';
+
+@Directive({
+  selector: '[appPasswordPattern]',
+  providers: [{ provide: NG_VALIDATORS, useExisting: PasswordPatternDirective, multi: true }]
+})
+export class PasswordPatternDirective implements Validator {
+
+  constructor(private customValidator: CustomvalidationService) { }
+
+  validate(control: AbstractControl): { [key: string]: any } | null {
+    return this.customValidator.patternValidator()(control);
+  }
+}
+
+ng g d directives\matchPassword
+
+// Open matchPassword.directive.ts and put the following code inside it.
+import { Directive, Input } from '@angular/core';
+import { NG_VALIDATORS, Validator, ValidationErrors, FormGroup } from '@angular/forms';
+import { CustomvalidationService } from '../services/customvalidation.service';
+
+@Directive({
+  selector: '[appMatchPassword]',
+  providers: [{ provide: NG_VALIDATORS, useExisting: MatchPasswordDirective, multi: true }]
+})
+export class MatchPasswordDirective implements Validator {
+  @Input('appMatchPassword') MatchPassword: string[] = [];
+
+  constructor(private customValidator: CustomvalidationService) { }
+
+  validate(formGroup: FormGroup): ValidationErrors {
+    return this.customValidator.MatchPassword(this.MatchPassword[0], this.MatchPassword[1])(formGroup);
+  }
+}
+
+ng g d directives\validateUserName
+
+// Open validateUserName.directive.ts and put the following code inside it.
+import { Directive, forwardRef } from '@angular/core';
+import { Validator, AbstractControl, NG_ASYNC_VALIDATORS } from '@angular/forms';
+import { CustomvalidationService } from '../services/customvalidation.service';
+import { Observable } from 'rxjs';
+
+@Directive({
+  selector: '[appValidateUserName]',
+  providers: [{ provide: NG_ASYNC_VALIDATORS, useExisting: forwardRef(() => ValidateUserNameDirective), multi: true }]
+
+})
+export class ValidateUserNameDirective implements Validator {
+
+  constructor(private customValidator: CustomvalidationService) { }
+
+  validate(control: AbstractControl): Promise<{ [key: string]: any }> | Observable<{ [key: string]: any }> {
+    return this.customValidator.userNameValidator(control);
+  }
+}
+
+ng g c template-driven-form
+
+// Open template-driven-form.component.ts and put the following code in it.
+import { Component } from '@angular/core';
+import { User } from '../models/user';
+
+@Component({
+  selector: 'app-template-driven-form',
+  templateUrl: './template-driven-form.component.html',
+  styleUrls: ['./template-driven-form.component.scss']
+})
+export class TemplateDrivenFormComponent {
+
+  userModal = new User();
+
+  constructor() { }
+
+  onSubmit() {
+    alert('Form Submitted succesfully!!!\n Check the values in browser console.');
+    console.table(this.userModal);
+  }
+}
+
+// Open template-driven-form.component.html and put the following code in it.
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Angular Template-driven Form</h3>
+                </div>
+                <div class="card-body">
+                    <form class="form" #registerForm="ngForm" [appMatchPassword]="['password', 'confirmPassword']"
+                        (ngSubmit)="registerForm.form.valid && onSubmit()" novalidate>
+                        <div class=" form-group">
+                            <label>Name</label>
+                            <input type="text" class="form-control" [(ngModel)]="userModal.name" name="name"
+                                #name="ngModel" required>
+                            <span class="text-danger"
+                                *ngIf="(name.touched || registerForm.submitted) && name.errors?.required">
+                                Name is required
+                            </span>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="text" class="form-control" [(ngModel)]="userModal.email" name="email"
+                                #email="ngModel" required email>
+                            <span class="text-danger"
+                                *ngIf="(email.touched || registerForm.submitted) && email.errors?.required">
+                                Email is required
+                            </span>
+                            <span class="text-danger" *ngIf="email.touched && email.errors?.email">
+                                Enter a valid email address
+                            </span>
+                        </div>
+                        <div class="form-group">
+                            <label>User Name</label>
+                            <input type="text" class="form-control" [(ngModel)]="userModal.username" name="username"
+                                #username="ngModel" appValidateUserName required>
+                            <span class="text-danger"
+                                *ngIf="(username.touched || registerForm.submitted) && username.errors?.required">
+                                User Name is required
+                            </span>
+                            <span class="text-danger" *ngIf="username.touched && username.errors?.userNameNotAvailable">
+                                User Name not available
+                            </span>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" class="form-control" [(ngModel)]="userModal.password" name="password"
+                                #password="ngModel" appPasswordPattern required>
+                            <span class="text-danger"
+                                *ngIf="(password.touched || registerForm.submitted) && password.errors?.required">
+                                Password is required
+                            </span>
+                            <span class="text-danger" *ngIf="password.touched && password.errors?.invalidPassword">
+                                Password should have minimum 8 characters, at least 1 uppercase letter, 1 lowercase
+                                letter and 1 number
+                            </span>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" class="form-control" [(ngModel)]="userModal.confirmPassword"
+                                name="confirmPassword" #confirmPassword="ngModel" required>
+                            <span class="text-danger"
+                                *ngIf="(confirmPassword.touched || registerForm.submitted) && confirmPassword.errors?.required">
+                                Confirm Password is required
+                            </span>
+                            <span class="text-danger"
+                                *ngIf="confirmPassword.touched && confirmPassword.errors?.passwordMismatch">
+                                Passwords doesnot match
+                            </span>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success">Register</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+ng g c nav-bar
+
+// Open nav-bar.component.html and put the following code in it.
+<nav class="navbar navbar-expand-sm navbar-dark bg-dark fixed-top">
+    <a class="navbar-brand" [routerLink]='["/"]'>Form Validation Demo</a>
+    <div class="collapse navbar-collapse">
+        <ul class="navbar-nav mr-auto">
+            <li class="nav-item">
+                <a class="nav-link" [routerLink]='["/template-form"]'>Template Form</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+// Open the app.component.html file and put the following code in it.
+<app-nav-bar></app-nav-bar>
+<div class="container">
+  <router-outlet></router-outlet>
+</div>
+
+// Add the following code in the app.module.ts file.
+import { RouterModule } from '@angular/router';
+import { FormsModule } from  '@angular/forms';
+
+@NgModule({
+  ...    
+  imports: [
+    ...
+    FormsModule,
+  RouterModule.forRoot([
+      { path: '', component: TemplateDrivenFormComponent },
+      { path: 'template-form', component: TemplateDrivenFormComponent }
+    ]),
+  ],
+})
+
+ng serve -o
+
+//pn9 Fetch API Data on Angular app
+
+ng new httpclient-fetch-demo
+cd httpclient-fetch-demo
+
+// Update app.module.ts to import HttpClientModule:
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { HttpClientModule } from '@angular/common/http';
+import { AppComponent } from './app.component';
+
+@NgModule({
+  declarations: [AppComponent],
+  imports: [BrowserModule, HttpClientModule],
+  bootstrap: [AppComponent]
+})
+export class AppModule {}
+
+ng generate component data-display
+ng generate service post
+
+// In post.service.ts:
+
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PostService {
+  private apiUrl = 'https://jsonplaceholder.typicode.com/posts';
+
+  constructor(private http: HttpClient) {}
+
+  getPosts(): Observable {
+    return this.http.get(this.apiUrl);
+  }
+}
+
+// Update data-display.component.ts:
+
+import { Component, OnInit } from '@angular/core';
+import { PostService } from '../post.service';
+import { Observable } from 'rxjs';
+
+@Component({
+  selector: 'app-data-display',
+  templateUrl: './data-display.component.html',
+  styleUrls: ['./data-display.component.css']
+})
+export class DataDisplayComponent implements OnInit {
+  posts$: Observable;
+
+  constructor(private postService: PostService) {}
+
+  ngOnInit() {
+    this.posts$ = this.postService.getPosts();
+  }
+}
+
+// In data-display.component.html:
+
+Posts
+
+  { { post.title } }
+
+Loading posts...
+
+// In data-display.component.css:
+
+h2 {
+  text-align: center;
+  margin: 20px 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+li {
+  padding: 10px;
+  border: 1px solid #ccc;
+  margin-bottom: 5px;
+  border-radius: 4px;
+}
+
+.loading {
+  text-align: center;
+  color: #007bff;
+}
+
+// Update post.service.ts:
+
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PostService {
+  private apiUrl = 'https://jsonplaceholder.typicode.com/posts';
+
+  constructor(private http: HttpClient) {}
+
+  getPosts(): Observable {
+    return this.http.get(this.apiUrl);
+  }
+
+  getPost(id: number): Observable {
+    return this.http.get(`${this.apiUrl}/${id}`);
+  }
+}
+
+ng generate component post-detail
+
+// Update post-detail.component.ts:
+
+import { Component, OnInit } from '@angular/core';
+import { PostService } from '../post.service';
+import { ActivatedRoute } from '@angular/router';
+import { Observable } from 'rxjs';
+
+@Component({
+  selector: 'app-post-detail',
+  templateUrl: './post-detail.component.html',
+  styleUrls: ['./post-detail.component.css']
+})
+export class PostDetailComponent implements OnInit {
+  post$: Observable;
+
+  constructor(
+    private postService: PostService,
+    private route: ActivatedRoute
+  ) {}
+
+  ngOnInit() {
+    this.route.paramMap.subscribe(params => {
+      const id = +params.get('id')!;
+      this.post$ = this.postService.getPost(id);
+    });
+  }
+}
+
+// In post-detail.component.html:
+
+Post Detail
+
+  { { post.title } }
+  { { post.body } }
+
+Loading post...
+
+// In post-detail.component.css:
+
+h2, h3 {
+  text-align: center;
+}
+
+div {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.loading {
+  text-align: center;
+  color: #007bff;
+}
+
+// Update app-routing.module.ts (create if not present with ng new --routing):
+
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { DataDisplayComponent } from './data-display/data-display.component';
+import { PostDetailComponent } from './post-detail/post-detail.component';
+
+const routes: Routes = [
+  { path: '', component: DataDisplayComponent },
+  { path: 'post/:id', component: PostDetailComponent }
+];
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule {}
+
+// Update app.module.ts:
+
+import { AppRoutingModule } from './app-routing.module';
+import { DataDisplayComponent } from './data-display/data-display.component';
+import { PostDetailComponent } from './post-detail/post-detail.component';
+
+@NgModule({
+  declarations: [AppComponent, DataDisplayComponent, PostDetailComponent],
+  imports: [BrowserModule, HttpClientModule, AppRoutingModule],
+  bootstrap: [AppComponent]
+})
+export class AppModule {}
+
+// Update data-display.component.html:
+
+Posts
+
+  
+    { { post.title } }
+  
+
+Loading posts...
+
+// Update post.service.ts:
+
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PostService {
+  private apiUrl = 'https://jsonplaceholder.typicode.com/posts';
+
+  constructor(private http: HttpClient) {}
+
+  getPosts(): Observable {
+    return this.http.get(this.apiUrl).pipe(
+      catchError(this.handleError('fetch posts'))
+    );
+  }
+
+  getPost(id: number): Observable {
+    return this.http.get(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError('fetch post'))
+    );
+  }
+
+  private handleError(operation: string) {
+    return (error: any) => {
+      console.error(`Error ${operation}:`, error);
+      return throwError(() => new Error(`Failed to ${operation}: ${error.message}`));
+    };
+  }
+}
+
+// Update data-display.component.ts:
+
+import { Component, OnInit } from '@angular/core';
+import { PostService } from '../post.service';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+@Component({
+  selector: 'app-data-display',
+  templateUrl: './data-display.component.html',
+  styleUrls: ['./data-display.component.css']
+})
+export class DataDisplayComponent implements OnInit {
+  posts$: Observable;
+  error: string | null = null;
+
+  constructor(private postService: PostService) {}
+
+  ngOnInit() {
+    this.posts$ = this.postService.getPosts().pipe(
+      catchError(err => {
+        this.error = err.message;
+        return of([]);
+      })
+    );
+  }
+}
+
+// In data-display.component.html:
+
+Posts
+{ { error } }
+
+  
+    { { post.title } }
+  
+
+Loading posts...
+In data-display.component.css:
+
+.error {
+  color: red;
+  text-align: center;
+}
+
+// Update post.service.ts:
+
+import { HttpParams } from '@angular/common/http';
+
+getPosts(userId?: number): Observable {
+  let params = new HttpParams();
+  if (userId) {
+    params = params.set('userId', userId.toString());
+  }
+
+  return this.http.get(this.apiUrl, { params }).pipe(
+    catchError(this.handleError('fetch posts'))
+  );
+}
+
+// Update data-display.component.ts:
+
+import { Component, OnInit } from '@angular/core';
+import { PostService } from '../post.service';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-data-display',
+  templateUrl: './data-display.component.html',
+  styleUrls: ['./data-display.component.css']
+})
+export class DataDisplayComponent implements OnInit {
+  posts$: Observable;
+  error: string | null = null;
+  userId: number | null = null;
+
+  constructor(private postService: PostService) {}
+
+  ngOnInit() {
+    this.fetchPosts();
+  }
+
+  filterByUserId() {
+    this.fetchPosts();
+  }
+
+  private fetchPosts() {
+    this.posts$ = this.postService.getPosts(this.userId || undefined).pipe(
+      catchError(err => {
+        this.error = err.message;
+        return of([]);
+      })
+    );
+  }
+}
+
+// Update app.module.ts:
+
+import { FormsModule } from '@angular/forms';
+
+@NgModule({
+  imports: [BrowserModule, HttpClientModule, AppRoutingModule, FormsModule],
+  ...
+})
+export class AppModule {}
+
+// Update data-display.component.html:
+
+Posts
+
+  
+  Filter
+
+{ { error } }
+
+  
+    { { post.title } }
+  
+
+Loading posts...
+
+// In data-display.component.css:
+
+div {
+  display: flex;
+  gap: 10px;
+  max-width: 600px;
+  margin: 0 auto 20px;
+}
+
+input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+button {
+  padding: 8px 15px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+// Update post.service.ts:
+
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PostService {
+  private apiUrl = 'https://jsonplaceholder.typicode.com/posts';
+  private postsSubject = new BehaviorSubject([]);
+  posts$ = this.postsSubject.asObservable();
+
+  constructor(private http: HttpClient) {}
+
+  getPosts(userId?: number): Observable {
+    let params = new HttpParams();
+    if (userId) {
+      params = params.set('userId', userId.toString());
+    }
+
+    return this.http.get(this.apiUrl, { params }).pipe(
+      tap(posts => this.postsSubject.next(posts)),
+      catchError(this.handleError('fetch posts'))
+    );
+  }
+
+  getPost(id: number): Observable {
+    return this.http.get(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError('fetch post'))
+    );
+  }
+
+  refreshPosts(userId?: number) {
+    this.getPosts(userId).subscribe(); // Trigger API call to update cache
+  }
+
+  private handleError(operation: string) {
+    return (error: any) => {
+      console.error(`Error ${operation}:`, error);
+      return throwError(() => new Error(`Failed to ${operation}: ${error.message}`));
+    };
+  }
+}
+
+// Update data-display.component.ts:
+
+import { Component, OnInit } from '@angular/core';
+import { PostService } from '../post.service';
+import { Observable } from 'rxjs';
+
+@Component({
+  selector: 'app-data-display',
+  templateUrl: './data-display.component.html',
+  styleUrls: ['./data-display.component.css']
+})
+export class DataDisplayComponent implements OnInit {
+  posts$: Observable;
+  userId: number | null = null;
+
+  constructor(private postService: PostService) {}
+
+  ngOnInit() {
+    this.posts$ = this.postService.posts$;
+    this.postService.refreshPosts(); // Initial fetch
+  }
+
+  filterByUserId() {
+    this.postService.refreshPosts(this.userId || undefined);
+  }
+}
+
+// pn10 angular crud api
+node -v
+npm -v
+ng version
+npm i @angular/cli
+ng new AngularCRUDApplication --routing
+npm install bootstrap –save
+
+// Then, import the CSS file for bootstrap from the location src/styles.scss.
+@import "~bootstrap/dist/css/bootstrap.css";
+
+ng generate component Home
+ng generate component AddEmployee
+ng generate component EditEmployee
+ng generate component ViewEmployee
+
+// Update the app-routing module file with the following code.
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { AddEmployeeComponent } from './add-employee/add-employee.component';
+import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
+import { HomeComponent } from './home/home.component';
+import { ViewEmployeeComponent } from './view-employee/view-employee.component';
+
+const routes: Routes = [
+  { path: '', redirectTo: 'Home', pathMatch: 'full'},
+  { path: 'Home', component: HomeComponent },
+  { path: 'ViewEmployee/:employeeId', component: ViewEmployeeComponent },
+  { path: 'AddEmployee', component: AddEmployeeComponent },
+  { path: 'EditEmployee/:employeeId', component: EditEmployeeComponent } 
+];
+ 
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+
+export class AppRoutingModule { }
+
+ng generate service Service/WebApi
+ng generate service Service/HttpProvider
+
+// src/app/Service/web-api.service.ts
+import { Injectable } from '@angular/core';
+import { Observable, throwError } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { catchError } from 'rxjs/internal/operators/catchError';
+import { HttpHeaders, HttpClient } from '@angular/common/http';
+
+@Injectable({
+  providedIn: 'root'
+})
+
+export class WebApiService {
+  constructor(private httpClient: HttpClient) { }
+
+  // Get call method
+  // Param 1 : url
+  get(url: string): Observable<any> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type':  'application/json',
+        'Cache-Control' : 'no-cache',
+        'Pragma' : 'no-cache'
+      }),
+      observe: "response" as 'body'
+    };
+    return this.httpClient.get(
+      url,
+      httpOptions
+    )
+    .pipe(
+        map((response: any) => this.ReturnResponseData(response)),
+        catchError(this.handleError)
+    );
+  }
+
+  // Post call method 
+  // Param 1 : url
+  // Param 2 : model
+  post(url: string, model: any): Observable<any> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      }), 
+      observe: "response" as 'body'
+    };
+    return this.httpClient.post(
+      url,
+      model,
+      httpOptions)
+      .pipe(
+        map((response: any) => this.ReturnResponseData(response)),
+        catchError(this.handleError)
+      
+    );
+  }
+  
+  private ReturnResponseData(response: any) {
+    return response;
+  }
+  
+  private handleError(error: any) {
+    return throwError(error);
+  }
+}
+
+// src/app/Service/http-provider.service.ts
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { WebApiService } from './web-api.service';
+
+var apiUrl = "http://localhost:8100/";
+
+var httpLink = {
+  getAllEmployee: apiUrl + "/api/employee/getAllEmployee",
+  deleteEmployeeById: apiUrl + "/api/employee/deleteEmployeeById",
+  getEmployeeDetailById: apiUrl + "/api/employee/getEmployeeDetailById",
+  saveEmployee: apiUrl + "/api/employee/saveEmployee"
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+
+export class HttpProviderService {
+  constructor(private webApiService: WebApiService) { }
+
+  public getAllEmployee(): Observable<any> {
+    return this.webApiService.get(httpLink.getAllEmployee);
+  }
+  public deleteEmployeeById(model: any): Observable<any> {
+    return this.webApiService.post(httpLink.deleteEmployeeById + '?employeeId=' + model, "");
+  }
+  public getEmployeeDetailById(model: any): Observable<any> {
+    return this.webApiService.get(httpLink.getEmployeeDetailById + '?employeeId=' + model);
+  }
+  public saveEmployee(model: any): Observable<any> {
+    return this.webApiService.post(httpLink.saveEmployee, model);
+  }  
+}                          
+
+// src/app/home.component.ts
+import { Component, Input, OnInit, Type } from '@angular/core';
+import { Router } from '@angular/router';
+import { NgbModal, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ToastrService } from 'ngx-toastr';
+import { HttpProviderService } from '../Service/http-provider.service';
+
+@Component({
+  selector: 'ng-modal-confirm',
+  template: `
+  <div class="modal-header">
+    <h5 class="modal-title" id="modal-title">Delete Confirmation</h5>
+    <button type="button" class="btn close" aria-label="Close button" aria-describedby="modal-title" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <p>Are you sure you want to delete?</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss('cancel click')">CANCEL</button>
+    <button type="button" ngbAutofocus class="btn btn-success" (click)="modal.close('Ok click')">OK</button>
+  </div>
+  `,
+})
+
+export class NgModalConfirm {
+  constructor(public modal: NgbActiveModal) { }
+}
+
+const MODALS: { [name: string]: Type<any> } = {
+  deleteModal: NgModalConfirm,
+};
+
+@Component({
+  selector: 'app-home',
+  templateUrl: './home.component.html',
+  styleUrls: ['./home.component.scss']
+})
+
+export class HomeComponent implements OnInit {
+  closeResult = '';
+  employeeList: any = [];
+  constructor(private router: Router, private modalService: NgbModal,
+    private toastr: ToastrService, private httpProvider : HttpProviderService) { }
+
+  ngOnInit(): void {
+    this.getAllEmployee();
+  }
+  async getAllEmployee() {
+    this.httpProvider.getAllEmployee().subscribe((data : any) => {
+      if (data != null && data.body != null) {
+        var resultData = data.body;
+        if (resultData) {
+          this.employeeList = resultData;
+        }
+      }
+    },
+    (error : any)=> {
+        if (error) {
+          if (error.status == 404) {
+            if(error.error && error.error.message){
+              this.employeeList = [];
+            }
+          }
+        }
+      });
+  }
+
+  AddEmployee() {
+    this.router.navigate(['AddEmployee']);
+  }
+
+  deleteEmployeeConfirmation(employee: any) {
+    this.modalService.open(MODALS['deleteModal'],
+      {
+        ariaLabelledBy: 'modal-basic-title'
+      }).result.then((result) => {
+        this.deleteEmployee(employee);
+      },
+        (reason) => {});
+  }
+
+  deleteEmployee(employee: any) {
+    this.httpProvider.deleteEmployeeById(employee.id).subscribe((data : any) => {
+      if (data != null && data.body != null) {
+        var resultData = data.body;
+        if (resultData != null && resultData.isSuccess) {
+          this.toastr.success(resultData.message);
+          this.getAllEmployee();
+        }
+      }
+    },
+    (error : any) => {});
+  }
+}
+
+// src/app/home.component.html
+<div class="container-xl">
+  <div class="table-responsive">
+    <div class="table-wrapper">
+      <div class="table-title">
+        <div class="row">
+          <div class="col-sm-6">
+            <h4><b>Manage Employees</b></h4>
+          </div>
+          <div class="col-sm-6">
+            <button class="btn btn-success" (click)="AddEmployee()">
+              <i class='fas fa-plus-circle'></i><span> ADD</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <table class="table table-striped table-hover table-bordered table-content">
+        <thead>
+          <tr class="center-align">
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Address</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employee of employeeList" class="center-align">
+            <td>{{ employee.firstName }}</td>
+            <td>{{ employee.lastName }}</td>
+            <td>{{ employee.email }}</td>
+            <td>{{ employee.address }}</td>
+            <td>{{ employee.phone }}</td>
+            <td>
+              <a href="#" [routerLink]="['/ViewEmployee/', employee.id]" class="btn"><i class='fas fa-eye view'></i></a>
+              <a href="#" [routerLink]="['/EditEmployee/', employee.id]" class="btn"><i class="fa fa-edit edit"></i></a>
+              <button type="button" (click)="deleteEmployeeConfirmation(employee)" class="btn"><i class='fas fa-trash-alt delete'></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td *ngIf="employeeList.length == 0" colspan="6">No Employee Found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+// src/app/add-employee.component.ts
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { NgForm } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { HttpProviderService } from '../Service/http-provider.service';
+
+@Component({
+  selector: 'app-add-employee',
+  templateUrl: './add-employee.component.html',
+  styleUrls: ['./add-employee.component.scss']
+})
+
+export class AddEmployeeComponent implements OnInit {
+  addEmployeeForm: employeeForm = new employeeForm();
+
+  @ViewChild("employeeForm")
+  employeeForm!: NgForm;
+  isSubmitted: boolean = false;
+  constructor(private router: Router, private httpProvider: HttpProviderService, private toastr: ToastrService) { }
+
+  ngOnInit(): void {  }
+
+  AddEmployee(isValid: any) {
+    this.isSubmitted = true;
+    if (isValid) {
+      this.httpProvider.saveEmployee(this.addEmployeeForm).subscribe(async data => {
+        if (data != null && data.body != null) {
+          if (data != null && data.body != null) {
+            var resultData = data.body;
+            if (resultData != null && resultData.isSuccess) {
+              this.toastr.success(resultData.message);
+              setTimeout(() => {
+                this.router.navigate(['/Home']);
+              }, 500);
+            }
+          }
+        }
+      },
+        async error => {
+          this.toastr.error(error.message);
+          setTimeout(() => {
+            this.router.navigate(['/Home']);
+          }, 500);
+        });
+    }
+  }
+}
+
+
+export class employeeForm {
+  FirstName: string = "";
+  LastName: string = "";
+  Email: string = "";
+  Address: string = "";
+  Phone: string = "";
+}
+
+// src/app/add-employee.component.html
+<div class="container-xl">
+  <div class="table-responsive">
+    <div class="table-wrapper">
+      <div class="table-title">
+        <div class="row">
+          <div class="col-sm-6">
+            <h4><b>New Employee</b></h4>
+          </div>
+          <div class="col-sm-6">
+            <a href="#" routerLink="/Home" class="btn btn-success back"><i class='fas fa-arrow-circle-left'></i>
+               Back</a>
+          </div>
+        </div>
+      </div>
+      <form #employeeForm="ngForm">
+        <div class="table-content">
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label for="FirstName" class="p-t-b-10">First Name<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="FirstName" required maxlength="255"
+                [(ngModel)]="addEmployeeForm.FirstName" name="FirstName" #FirstName="ngModel">
+              <div *ngIf="FirstName.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!FirstName.errors?.['required']">
+                  First Name is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label for="LastName" class="p-t-b-10">Last Name<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="LastName" required maxlength="255"
+                [(ngModel)]="addEmployeeForm.LastName" name="LastName" #LastName="ngModel">
+              <div *ngIf="LastName.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!LastName.errors?.['required']">
+                  Last Name is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label class="p-t-b-10">Email<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="Email" required maxlength="255"
+                [(ngModel)]="addEmployeeForm.Email" name="Email" #Email="ngModel"
+                pattern="^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z0-9]{2,3}$">
+              <div *ngIf="Email.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!Email.errors?.['required']">
+                  Email is required
+                </div>
+                <div [hidden]="!Email.errors?.['touched'] && !Email.errors?.['pattern']">
+                  Email is invalid
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label class="p-t-b-10">Address<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <textarea class="form-control" id="Address" required [(ngModel)]="addEmployeeForm.Address" name="Address"
+                #Address="ngModel">></textarea>
+              <div *ngIf="Address.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!Address.errors?.['required']">
+                  Address is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label class="p-t-b-10">Phone<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="Phone" required maxlength="10"
+                [(ngModel)]="addEmployeeForm.Phone" name="Phone" #Phone="ngModel" pattern="^\d{3}\d{3}\d{4}$">
+              <div *ngIf="Phone.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!Phone.errors?.['required']">
+                  Phone is required
+                </div>
+                <div [hidden]="!Phone.errors?.['touched'] && !Phone.errors?.['pattern']">
+                  Phone is invalid
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="table-footer">
+          <button class="btn btn-success" (click)="AddEmployee(employeeForm.form.valid)">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+// src/app/edit-employee.component.ts
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { NgForm } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { HttpProviderService } from '../Service/http-provider.service';
+
+@Component({
+  selector: 'app-edit-employee',
+  templateUrl: './edit-employee.component.html',
+  styleUrls: ['./edit-employee.component.scss']
+})
+
+export class EditEmployeeComponent implements OnInit {
+  editEmployeeForm: employeeForm = new employeeForm();
+
+  @ViewChild("employeeForm")
+  employeeForm!: NgForm;
+
+  isSubmitted: boolean = false;
+  employeeId: any;
+
+  constructor(private toastr: ToastrService, private route: ActivatedRoute, private router: Router,
+    private httpProvider: HttpProviderService) { }
+
+  ngOnInit(): void {
+    this.employeeId = this.route.snapshot.params['employeeId'];
+    this.getEmployeeDetailById();
+  }
+  getEmployeeDetailById() {
+    this.httpProvider.getEmployeeDetailById(this.employeeId).subscribe((data: any) => {
+      if (data != null && data.body != null) {
+        var resultData = data.body;
+        if (resultData) {
+          this.editEmployeeForm.Id = resultData.id;
+          this.editEmployeeForm.FirstName = resultData.firstName;
+          this.editEmployeeForm.LastName = resultData.lastName;
+          this.editEmployeeForm.Email = resultData.email;
+          this.editEmployeeForm.Address = resultData.address;
+          this.editEmployeeForm.Phone = resultData.phone;
+        }
+      }
+    },
+      (error: any) => { });
+  }
+
+  EditEmployee(isValid: any) {
+    this.isSubmitted = true;
+    if (isValid) {
+      this.httpProvider.saveEmployee(this.editEmployeeForm).subscribe(async data => {
+        if (data != null && data.body != null) {
+          var resultData = data.body;
+          if (resultData != null && resultData.isSuccess) {
+            if (resultData != null && resultData.isSuccess) {
+              this.toastr.success(resultData.message);
+              setTimeout(() => {
+                this.router.navigate(['/Home']);
+              }, 500);
+            }
+          }
+        }
+      },
+        async error => {
+          this.toastr.error(error.message);
+          setTimeout(() => {
+            this.router.navigate(['/Home']);
+          }, 500);
+        });
+    }
+  }
+}
+
+export class employeeForm {
+  Id: number = 0;
+  FirstName: string = "";
+  LastName: string = "";
+  Email: string = "";
+  Address: string = "";
+  Phone: string = "";
+}
+
+// src/app/ edit -employee.component.html
+<div class="container-xl">
+  <div class="table-responsive">
+    <div class="table-wrapper">
+      <div class="table-title">
+        <div class="row">
+          <div class="col-sm-6">
+            <h4><b>Update Employee</b></h4>
+          </div>
+          <div class="col-sm-6">
+            <a href="#" routerLink="/Home" class="btn btn-success back"><i class='fas fa-arrow-circle-left'></i>
+               Back</a>
+          </div>
+        </div>
+      </div>
+      <form #employeeForm="ngForm">
+        <div class="table-content">
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label for="FirstName" class="p-t-b-10">First Name<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="FirstName" required maxlength="255"
+                [(ngModel)]="editEmployeeForm.FirstName" name="FirstName" #FirstName="ngModel">
+              <div *ngIf="FirstName.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!FirstName.errors?.['required']">
+                  First Name is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label for="LastName" class="p-t-b-10">Last Name<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="LastName" required maxlength="255"
+                [(ngModel)]="editEmployeeForm.LastName" name="LastName" #LastName="ngModel">
+              <div *ngIf="LastName.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!LastName.errors?.['required']">
+                  Last Name is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label class="p-t-b-10">Email<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="Email" required maxlength="255"
+                [(ngModel)]="editEmployeeForm.Email" name="Email" #Email="ngModel"
+                pattern="^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z0-9]{2,3}$" readonly>
+              <div *ngIf="Email.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!Email.errors?.['required']">
+                  Email is required
+                </div>
+                <div [hidden]="!Email.errors?.['touched'] && !Email.errors?.['pattern']">
+                  Email is invalid
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label class="p-t-b-10">Address<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <textarea class="form-control" id="Address" required [(ngModel)]="editEmployeeForm.Address" name="Address"
+                #Address="ngModel">></textarea>
+              <div *ngIf="Address.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!Address.errors?.['required']">
+                  Address is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-10 row">
+            <div class="col-sm-3">
+              <label class="p-t-b-10">Phone<span class="requiredStar">*</span></label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" id="Phone" required maxlength="10"
+                [(ngModel)]="editEmployeeForm.Phone" name="Phone" #Phone="ngModel" pattern="^\d{3}\d{3}\d{4}$">
+              <div *ngIf="Phone.errors && isSubmitted" class="alert alert-danger validationError">
+                <div [hidden]="!Phone.errors?.['required']">
+                  Phone is required
+                </div>
+                <div [hidden]="!Phone.errors?.['touched'] && !Phone.errors?.['pattern']">
+                  Phone is invalid
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="table-footer">
+          <button class="btn btn-success" (click)="EditEmployee(employeeForm.form.valid)">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+// Src/app/view-employee.component.ts
+import { Component, OnInit } from ‘@angular/core’;
+import { ActivatedRoute, Router } from ‘@angular/router’;
+import { HttpProviderService } from ‘../Service/http-provider.service’;
+import { WebApiService } from ‘../Service/web-api.service’;
+
+@Component({
+  selector: ‘app-view-employee’,
+  templateUrl: ‘./view-employee.component.html’,
+  styleUrls: [‘./view-employee.component.scss’]
+})
+
+export class ViewEmployeeComponent implements OnInit {
+
+  employeeId: any;
+  employeeDetail : any= [];
+   
+  constructor(public webApiService: WebApiService, private route: ActivatedRoute, private httpProvider : HttpProviderService) { }
+  
+  ngOnInit(): void {
+    this.employeeId = this.route.snapshot.params[‘employeeId’];      
+    this.getEmployeeDetailById();
+  }
+
+  getEmployeeDetailById() {       
+    this.httpProvider.getEmployeeDetailById(this.employeeId).subscribe((data : any) => {      
+      if (data != null && data.body != null) {
+        var resultData = data.body;
+        if (resultData) {
+          this.employeeDetail = resultData;
+        }
+      }
+    },
+    (error :any)=> { }); 
+  }
+
+}
+
+// src/app/ view -employee.component.html
+<div class=”container-xl”>
+  <div class=”table-responsive”>
+    <div class=”table-wrapper”>
+      <div class=”table-title”>
+        <div class=”row”>
+          <div class=”col-sm-6”>
+            <h4><b>View Employee</b></h4>
+          </div>
+          <div class=”col-sm-6”>
+            <a href=”#” routerLink=”/Home” class=”btn btn-success back”><I class’'fas fa-arrow-circle-lef’'></i>  Back</a>
+          </div>
+        </div>
+      </div>       
+      <table class”"table table-striped table-hover table-bordered table-conten”">
+        <tbody>
+          <tr>
+            <td><label><b>First Name</b></label></td>
+            <td><span>{{ employeeDetail.firstName }}</span></td>
+          </tr>
+          <tr>
+            <td><label><b>Last Name</b></label> </td>
+            <td><span>{{ employeeDetail.lastName }}</span></td>
+          </tr>
+          <tr>
+            <td> <label><b>Email</b></label></td>
+            <td> <span>{{ employeeDetail.email }}</span></td>
+          </tr>
+          <tr>
+            <td> <label><b>Address</b></label></td>
+            <td><span>{{ employeeDetail.address }}</span></td>
+          </tr>
+          <tr>
+            <td> <label><b>Phone</b></label></td>
+            <td> <span>{{ employeeDetail.phone }}</span></td>
+          </tr>
+        </tbody>
+      </table>       
+    </div>
+  </div>
+</div>
+
+// Src/app/app.component.html
+<nav class="navbar fixed-top navbar-expand-md navbar-light white double-nav scrolling-navbar">
+   <div class="toolbar" role="banner">
+    <div class="col-sm-6">
+      <h4><i class='fas fa-home' (click)="HomeClick()"></i></h4>
+    </div>
+    <div class="col-sm-6">
+      <span class="employee"><b><i class='fas fa-user'></i> Employee Management</b></span>
+    </div>
+  </div>
+</nav>
+<router-outlet></router-outlet>
+
+// To use form and HTTP client support, import the form module and HTTP client module in app.module.ts.
+Refer to the following code.
+
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+@NgModule({
+  declarations: […],
+  imports: [
+    HttpClientModule,
+    FormsModule,
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }
+
+// So, add following stylesheet reference in index.html to import Font Awesome.
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/css/all.css">
+
+npm install @ng-bootstrap/ng-bootstrap
+
+// Import module for ng-bootstrap in app.module.ts file.
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+
+@NgModule({
+  declarations: […],
+  imports: [
+    …,
+    NgbModule
+  ],
+  providers: […],
+  bootstrap: […]
+})
+export class AppModule { }
+
+// You can find the modal creation codes in the home.component.html file.
+import { NgbModal, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+
+@Component({
+  selector: 'ng-modal-confirm',
+  template: `
+  <div class="modal-header">
+    <h5 class="modal-title" id="modal-title">Delete Confirmation</h5>
+    <button type="button" class="btn close" aria-label="Close button" aria-describedby="modal-title" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <p>Are you sure you want to delete?</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss('cancel click')">CANCEL</button>
+    <button type="button" ngbAutofocus class="btn btn-success" (click)="modal.close('Ok click')">OK</button>
+  </div>
+  `,
+})
+export class NgModalConfirm {
+  constructor(public modal: NgbActiveModal) { }
+}
+const MODALS: { [name: string]: Type<any> } = {
+  deleteModal: NgModalConfirm,
+};
+
+npm install ngx-toastr --save
+npm install @angular/animations –save
+
+// After installation, open the angular.json file and update the following code in it.
+
+
+.....
+"styles": [
+              "src/styles.css",
+              "node_modules/ngx-toastr/toastr.css"              
+          ],
+.....
+
+// Import the module in the app.module.ts file.
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ToastrModule } from 'ngx-toastr';
+
+@NgModule({
+  declarations: […],
+  imports: […,
+    ToastrModule.forRoot(),
+    BrowserAnimationsModule
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }
+
+ng serve
